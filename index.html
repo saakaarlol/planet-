@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071426" />
+    <title>Planet Clicker: Cosmic Empire</title>
+    <style>
+      :root {
+        --bg: #050b18;
+        --panel: #0d1b32;
+        --panel2: #122746;
+        --line: #25466c;
+        --text: #eaf5ff;
+        --muted: #9db5d2;
+        --cyan: #67e8f9;
+        --blue: #3997ef;
+        --green: #70e0a0;
+        --gold: #ffd166;
+        --pink: #ff83c5;
+        --shadow: 0 14px 40px #0007;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(
+          ellipse at 50% -10%,
+          #163c69 0,
+          #08162b 42%,
+          var(--bg) 78%
+        );
+        color: var(--text);
+        font-family: Inter, system-ui, Segoe UI, Arial, sans-serif;
+      }
+      button {
+        font: inherit;
+      }
+      button:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 3px;
+      }
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px clamp(14px, 3vw, 34px);
+        background: #061020ef;
+        border-bottom: 1px solid #24466a;
+        backdrop-filter: blur(14px);
+      }
+      .brand {
+        font-weight: 900;
+        letter-spacing: 2px;
+        color: var(--cyan);
+        font-size: clamp(16px, 2vw, 23px);
+      }
+      .brand span {
+        color: white;
+      }
+      .top-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        border: 1px solid #3b638d;
+        background: #18385c;
+        color: white;
+        padding: 9px 13px;
+        border-radius: 11px;
+        cursor: pointer;
+        transition: 0.18s;
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+        background: #24517d;
+      }
+      .btn.primary {
+        background: linear-gradient(135deg, #087eb7, #2656b5);
+        border-color: #5bd7ff;
+      }
+      .btn.danger {
+        background: #55263a;
+        border-color: #9a4569;
+      }
+      .page {
+        width: min(1280px, 96%);
+        margin: 0 auto;
+        padding: 22px 0 48px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.3fr 0.7fr;
+        gap: 18px;
+        align-items: stretch;
+      }
+      .panel {
+        background: linear-gradient(145deg, #102440ed, #0a172bed);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+      }
+      .main-panel {
+        padding: 20px;
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+      }
+      .eyebrow {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        color: var(--cyan);
+        font-weight: 800;
+      }
+      h1 {
+        font-size: clamp(27px, 4vw, 44px);
+        margin: 7px 0;
+        color: white;
+        letter-spacing: 1px;
+      }
+      .subtitle {
+        color: var(--muted);
+        margin: 0 0 8px;
+      }
+      .balance {
+        font-size: clamp(24px, 4vw, 39px);
+        font-weight: 900;
+        color: var(--gold);
+        text-shadow: 0 0 22px #ffcf5a55;
+        margin: 14px 0 2px;
+      }
+      .balance small {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .rate {
+        color: var(--green);
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .planet-stage {
+        height: 330px;
+        display: grid;
+        place-items: center;
+        position: relative;
+        isolation: isolate;
+      }
+      .stars {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: -1;
+      }
+      .star {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        background: #dff8ff;
+        border-radius: 50%;
+        box-shadow: 0 0 7px #9eeaff;
+        animation: twinkle 2.4s infinite alternate;
+      }
+      @keyframes twinkle {
+        to {
+          opacity: 0.2;
+          transform: scale(0.5);
+        }
+      }
+      .orbit {
+        position: absolute;
+        width: 285px;
+        height: 285px;
+        border: 1px solid #6be5ff33;
+        border-radius: 50%;
+        animation: spin 18s linear infinite;
+      }
+      .orbit:before {
+        content: '';
+        position: absolute;
+        top: 17px;
+        left: 48px;
+        width: 9px;
+        height: 9px;
+        background: var(--gold);
+        border-radius: 50%;
+        box-shadow: 0 0 15px var(--gold);
+      }
+      .orbit.two {
+        width: 340px;
+        height: 340px;
+        border-style: dashed;
+        animation-duration: 32s;
+        animation-direction: reverse;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .planet-button {
+        width: 220px;
+        height: 220px;
+        border: 0;
+        border-radius: 50%;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 0 28px #30bfff99, 0 0 85px #168bff55,
+          inset -24px -20px 38px #001a45;
+        transition: transform 0.09s;
+        touch-action: manipulation;
+      }
+      .planet-button:active {
+        transform: scale(0.94);
+      }
+      .planet-sphere {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 30% 25%,
+          #8af5ff 0 3%,
+          #258ed8 20%,
+          #0861aa 68%,
+          #032d68 100%
+        );
+      }
+      .continent {
+        position: absolute;
+        background: #6fce70;
+        filter: drop-shadow(1px 2px 1px #135c55);
+        border-radius: 48% 35% 52% 38%;
+        transform: rotate(-18deg);
+      }
+      .c1 {
+        width: 77px;
+        height: 49px;
+        left: 29px;
+        top: 45px;
+        clip-path: polygon(
+          4% 25%,
+          30% 0,
+          51% 18%,
+          78% 9%,
+          100% 44%,
+          76% 68%,
+          59% 100%,
+          34% 77%,
+          12% 89%
+        );
+      }
+      .c2 {
+        width: 87px;
+        height: 63px;
+        right: 24px;
+        top: 94px;
+        transform: rotate(20deg);
+        clip-path: polygon(
+          0 18%,
+          30% 0,
+          52% 16%,
+          100% 8%,
+          85% 56%,
+          61% 72%,
+          51% 100%,
+          26% 76%,
+          8% 63%
+        );
+      }
+      .c3 {
+        width: 43px;
+        height: 28px;
+        left: 98px;
+        bottom: 30px;
+        transform: rotate(35deg);
+      }
+      .shine {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: linear-gradient(
+          125deg,
+          #fff5,
+          transparent 35%,
+          transparent 70%,
+          #001c4a88
+        );
+      }
+      .click-hint {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: -4px;
+      }
+      .float-text {
+        position: absolute;
+        color: #fff;
+        font-size: 22px;
+        font-weight: 900;
+        text-shadow: 0 2px 10px #000;
+        pointer-events: none;
+        animation: floatup 0.85s ease-out forwards;
+        z-index: 4;
+      }
+      @keyframes floatup {
+        to {
+          transform: translateY(-85px) scale(1.25);
+          opacity: 0;
+        }
+      }
+      .side-panel {
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 0 12px;
+        font-size: 17px;
+      }
+      .mini-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+      .stat {
+        background: #07162a;
+        border: 1px solid #1e3a5d;
+        border-radius: 13px;
+        padding: 12px;
+        text-align: left;
+      }
+      .stat b {
+        display: block;
+        font-size: 20px;
+        color: white;
+      }
+      .stat span {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .progress-wrap {
+        height: 9px;
+        border-radius: 20px;
+        background: #071020;
+        overflow: hidden;
+        border: 1px solid #25466c;
+      }
+      .progress {
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, #39a8f5, #69efc4);
+        transition: width 0.25s;
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 22px 0 12px;
+      }
+      .tab {
+        padding: 10px 15px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: #0b1a30;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .tab.active {
+        background: #16436a;
+        color: white;
+        border-color: #55c9ed;
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+      .content-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 13px;
+      }
+      .shop-card {
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        min-height: 180px;
+      }
+      .shop-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .shop-icon {
+        font-size: 31px;
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        background: #102e4c;
+        border-radius: 14px;
+      }
+      .shop-card h3 {
+        font-size: 15px;
+        margin: 0;
+      }
+      .shop-card p {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.5;
+        flex: 1;
+      }
+      .cost {
+        color: var(--gold);
+        font-weight: 800;
+        font-size: 13px;
+      }
+      .buy {
+        width: 100%;
+        border: 0;
+        border-radius: 10px;
+        padding: 10px;
+        background: linear-gradient(120deg, #087ba9, #3158bd);
+        color: white;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .buy:disabled {
+        opacity: 0.38;
+        cursor: not-allowed;
+        filter: grayscale(1);
+      }
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 13px;
+      }
+      .info-card {
+        padding: 17px;
+      }
+      .info-card p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .list {
+        display: grid;
+        gap: 9px;
+      }
+      .list-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px;
+        background: #09172a;
+        border: 1px solid #1c3858;
+        border-radius: 12px;
+      }
+      .list-row small {
+        display: block;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+      .badge {
+        font-size: 10px;
+        color: #061426;
+        background: var(--green);
+        font-weight: 900;
+        padding: 4px 7px;
+        border-radius: 20px;
+        white-space: nowrap;
+      }
+      .badge.locked {
+        background: #53657b;
+        color: white;
+      }
+      .planet-list {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+      .planet-card {
+        padding: 15px;
+        text-align: center;
+      }
+      .planet-card .emoji {
+        font-size: 42px;
+      }
+      .planet-card h3 {
+        margin: 5px;
+      }
+      .planet-card p {
+        font-size: 12px;
+        color: var(--muted);
+        min-height: 34px;
+      }
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translate(-50%, 20px);
+        opacity: 0;
+        background: #163d5b;
+        border: 1px solid #5ddfff;
+        color: white;
+        padding: 12px 18px;
+        border-radius: 12px;
+        z-index: 10;
+        pointer-events: none;
+        transition: 0.25s;
+        box-shadow: var(--shadow);
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      .footer {
+        text-align: center;
+        color: #718ba9;
+        font-size: 11px;
+        margin-top: 25px;
+      }
+      @media (max-width: 850px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+        .content-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .planet-list {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 540px) {
+        .page {
+          width: 94%;
+        }
+        .content-grid,
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+        .planet-stage {
+          height: 285px;
+        }
+        .planet-button {
+          width: 190px;
+          height: 190px;
+        }
+        .orbit {
+          width: 245px;
+          height: 245px;
+        }
+        .orbit.two {
+          width: 285px;
+          height: 285px;
+        }
+        .topbar {
+          align-items: flex-start;
+        }
+        .brand {
+          font-size: 15px;
+        }
+        .top-actions .btn {
+          padding: 7px;
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">✦ PLANET <span>CLICKER</span></div>
+      <div class="top-actions">
+        <button class="btn" id="soundBtn">🔊 Sound: On</button>
+        <button class="btn" id="saveBtn">💾 Save</button>
+        <button class="btn danger" id="resetBtn">↻ Reset</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="hero">
+        <div class="panel main-panel">
+          <div class="eyebrow">Your cosmic adventure begins</div>
+          <h1>Build a Planetary Empire</h1>
+          <p class="subtitle">
+            Tap the world to gather stardust and power your galaxy.
+          </p>
+          <div class="balance">
+            <span id="energy">0</span> <small>✦ STARDUST</small>
+          </div>
+          <div class="rate"><span id="rate">0</span> stardust per second</div>
+          <div class="planet-stage" id="planetStage">
+            <div class="stars" id="stars"></div>
+            <div class="orbit"></div>
+            <div class="orbit two"></div>
+            <button
+              class="planet-button"
+              id="planet"
+              aria-label="Click planet to collect stardust"
+            >
+              <span class="planet-sphere"></span
+              ><span class="continent c1"></span
+              ><span class="continent c2"></span
+              ><span class="continent c3"></span><span class="shine"></span>
+            </button>
+          </div>
+          <div class="click-hint">
+            CLICK THE PLANET • <span id="clickPower">+1</span> STARDUST PER
+            CLICK
+          </div>
+        </div>
+
+        <aside class="panel side-panel">
+          <h2 class="section-title">
+            📊 Empire status <span class="badge" id="rank">ROOKIE</span>
+          </h2>
+          <div class="mini-grid">
+            <div class="stat">
+              <b id="totalClicks">0</b><span>PLANET CLICKS</span>
+            </div>
+            <div class="stat">
+              <b id="totalEarned">0</b><span>TOTAL EARNED</span>
+            </div>
+            <div class="stat">
+              <b id="ownedPlanets">1</b><span>PLANETS OWNED</span>
+            </div>
+            <div class="stat">
+              <b id="prestigeCount">0</b><span>STAR RESETS</span>
+            </div>
+          </div>
+          <div>
+            <h3 class="section-title">
+              Next milestone <span id="milestoneText">100 ✦</span>
+            </h3>
+            <div class="progress-wrap">
+              <div class="progress" id="milestoneBar"></div>
+            </div>
+            <p style="font-size: 11px; color: var(--muted)" id="milestoneHint">
+              Earn stardust to reach your next milestone.
+            </p>
+          </div>
+          <div class="stat">
+            <span>ACTIVE BOOST</span>
+            <b style="font-size: 16px; color: var(--green)" id="boostLabel"
+              >No boost active</b
+            >
+            <span id="boostTimer">Visit the upgrades shop to grow faster.</span>
+          </div>
+          <button class="btn primary" id="dailyBtn">🎁 Claim daily gift</button>
+        </aside>
+      </section>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="shop">🛒 Upgrades</button>
+        <button class="tab" data-tab="planets">🪐 Planets</button>
+        <button class="tab" data-tab="missions">🎯 Missions</button>
+        <button class="tab" data-tab="achievements">🏆 Achievements</button>
+        <button class="tab" data-tab="prestige">🌟 Prestige</button>
+      </nav>
+
+      <section class="tab-content active" id="tab-shop">
+        <h2 class="section-title">
+          Upgrade your civilization
+          <span style="color: var(--muted); font-size: 12px"
+            >Buy upgrades to automate your empire</span
+          >
+        </h2>
+        <div class="content-grid" id="shopGrid"></div>
+      </section>
+
+      <section class="tab-content" id="tab-planets">
+        <h2 class="section-title">Explore the galaxy</h2>
+        <p style="color: var(--muted); font-size: 13px">
+          Unlock new worlds with stardust. Each planet adds a permanent
+          production bonus.
+        </p>
+        <div class="planet-list" id="planetGrid"></div>
+      </section>
+
+      <section class="tab-content" id="tab-missions">
+        <h2 class="section-title">Daily and lifetime missions</h2>
+        <div class="two-col">
+          <div class="panel info-card">
+            <h3>📅 Daily goals</h3>
+            <div class="list" id="dailyMissions"></div>
+          </div>
+          <div class="panel info-card">
+            <h3>🚀 Empire goals</h3>
+            <div class="list" id="lifeMissions"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-content" id="tab-achievements">
+        <h2 class="section-title">Your achievements</h2>
+        <div class="list" id="achievementList"></div>
+      </section>
+
+      <section class="tab-content" id="tab-prestige">
+        <div class="two-col">
+          <div class="panel info-card">
+            <div class="eyebrow">Beyond the stars</div>
+            <h2>🌟 Star Ascension</h2>
+            <p>
+              Reset your regular progress to earn Star Shards. Shards provide a
+              permanent bonus to all future stardust earnings.
+            </p>
+            <h2 style="color: var(--gold)" id="shardPreview">0 Star Shards</h2>
+            <p id="prestigeRequirement">
+              You need 100,000 lifetime stardust to ascend.
+            </p>
+            <button class="btn primary" id="prestigeBtn">
+              Ascend to the stars
+            </button>
+          </div>
+          <div class="panel info-card">
+            <h3>Permanent star power</h3>
+            <div class="stat"><b id="shards">0</b><span>STAR SHARDS</span></div>
+            <p>
+              Each Star Shard increases all stardust gains by 5%. Your shards
+              stay with you after ascension.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">
+        PLANET CLICKER • A tiny universe made with HTML, CSS & JavaScript •
+        Progress saves in this browser
+      </div>
+    </main>
+    <div class="toast" id="toast"></div>
+
+    <script>
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+      const format = (n) => {
+        if (!Number.isFinite(n)) return '∞';
+        if (n < 1000) return Math.floor(n).toLocaleString();
+        const units = ['K', 'M', 'B', 'T', 'Qa', 'Qi'];
+        let i = -1;
+        while (n >= 1000 && i < units.length - 1) {
+          n /= 1000;
+          i++;
+        }
+        return n.toFixed(n >= 100 ? 0 : n >= 10 ? 1 : 2) + units[i];
+      };
+
+      const defaultState = () => ({
+        energy: 0,
+        lifetime: 0,
+        clicks: 0,
+        clickPower: 1,
+        shards: 0,
+        prestige: 0,
+        owned: ['earth'],
+        upgrades: {},
+        lastDaily: 0,
+        lastSave: Date.now(),
+        boostUntil: 0,
+        boostFactor: 1,
+        missionDay: new Date().toDateString(),
+        missionClaims: [],
+      });
+      let state = defaultState();
+      let soundOn = true;
+      let audioCtx = null;
+      let toastTimer = null;
+
+      const upgrades = [
+        {
+          id: 'cursor',
+          icon: '🖱️',
+          name: 'Cosmic Cursor',
+          desc: 'A stronger click collects more stardust.',
+          base: 25,
+          growth: 1.55,
+          kind: 'click',
+          amount: 1,
+        },
+        {
+          id: 'drone',
+          icon: '🛰️',
+          name: 'Orbiting Drone',
+          desc: 'A little helper collects stardust every second.',
+          base: 60,
+          growth: 1.62,
+          kind: 'auto',
+          amount: 1,
+        },
+        {
+          id: 'solar',
+          icon: '☀️',
+          name: 'Solar Collector',
+          desc: 'Harvest energy from nearby stars.',
+          base: 220,
+          growth: 1.68,
+          kind: 'auto',
+          amount: 5,
+        },
+        {
+          id: 'moon',
+          icon: '🌙',
+          name: 'Moon Base',
+          desc: 'Build a base that steadily makes stardust.',
+          base: 850,
+          growth: 1.72,
+          kind: 'auto',
+          amount: 18,
+        },
+        {
+          id: 'rocket',
+          icon: '🚀',
+          name: 'Rocket Factory',
+          desc: 'A fleet of rockets brings back cosmic dust.',
+          base: 3200,
+          growth: 1.76,
+          kind: 'auto',
+          amount: 65,
+        },
+        {
+          id: 'lab',
+          icon: '🔬',
+          name: 'Quantum Lab',
+          desc: 'Research improves the power of every click.',
+          base: 9000,
+          growth: 1.8,
+          kind: 'click',
+          amount: 20,
+        },
+        {
+          id: 'portal',
+          icon: '🌀',
+          name: 'Wormhole Portal',
+          desc: 'A portal gathers energy from another galaxy.',
+          base: 25000,
+          growth: 1.85,
+          kind: 'auto',
+          amount: 250,
+        },
+        {
+          id: 'dyson',
+          icon: '🌞',
+          name: 'Dyson Swarm',
+          desc: 'Surround a star with collectors.',
+          base: 125000,
+          growth: 1.9,
+          kind: 'auto',
+          amount: 1400,
+        },
+        {
+          id: 'ai',
+          icon: '🤖',
+          name: 'Galaxy AI',
+          desc: 'An advanced AI optimizes every click.',
+          base: 450000,
+          growth: 1.92,
+          kind: 'click',
+          amount: 250,
+        },
+        {
+          id: 'universe',
+          icon: '🌌',
+          name: 'Universe Engine',
+          desc: 'Turn the fabric of space into stardust.',
+          base: 2000000,
+          growth: 2,
+          kind: 'auto',
+          amount: 12000,
+        },
+      ];
+
+      const planets = [
+        {
+          id: 'earth',
+          emoji: '🌍',
+          name: 'Earth',
+          cost: 0,
+          bonus: 1,
+          desc: 'Your beautiful starting world.',
+        },
+        {
+          id: 'moon',
+          emoji: '🌕',
+          name: 'Luna',
+          cost: 500,
+          bonus: 1.1,
+          desc: 'A quiet moon with rich minerals.',
+        },
+        {
+          id: 'mars',
+          emoji: '🔴',
+          name: 'Mars',
+          cost: 2500,
+          bonus: 1.25,
+          desc: 'A red world ready for colonies.',
+        },
+        {
+          id: 'neptune',
+          emoji: '🔵',
+          name: 'Neptune',
+          cost: 12000,
+          bonus: 1.5,
+          desc: 'A distant world of icy storms.',
+        },
+        {
+          id: 'saturn',
+          emoji: '🪐',
+          name: 'Saturn',
+          cost: 60000,
+          bonus: 1.8,
+          desc: 'A ringed giant full of wonder.',
+        },
+        {
+          id: 'jupiter',
+          emoji: '🟠',
+          name: 'Jupiter',
+          cost: 250000,
+          bonus: 2.2,
+          desc: 'A giant world with huge potential.',
+        },
+        {
+          id: 'sun',
+          emoji: '☀️',
+          name: 'The Sun',
+          cost: 1500000,
+          bonus: 3,
+          desc: 'Harness the power of a star.',
+        },
+        {
+          id: 'nebula',
+          emoji: '🌌',
+          name: 'Nebula',
+          cost: 10000000,
+          bonus: 5,
+          desc: 'A cosmic nursery of new stars.',
+        },
+      ];
+
+      const achievements = [
+        {
+          id: 'first',
+          name: 'One Small Click',
+          desc: 'Click the planet once.',
+          test: () => state.clicks >= 1,
+          reward: 10,
+        },
+        {
+          id: 'hundred',
+          name: 'Getting Started',
+          desc: 'Earn 100 lifetime stardust.',
+          test: () => state.lifetime >= 100,
+          reward: 50,
+        },
+        {
+          id: 'thousand',
+          name: 'Star Collector',
+          desc: 'Earn 1,000 lifetime stardust.',
+          test: () => state.lifetime >= 1000,
+          reward: 150,
+        },
+        {
+          id: 'tenk',
+          name: 'Cosmic Explorer',
+          desc: 'Earn 10,000 lifetime stardust.',
+          test: () => state.lifetime >= 10000,
+          reward: 500,
+        },
+        {
+          id: 'clicker',
+          name: 'Busy Hands',
+          desc: 'Click the planet 100 times.',
+          test: () => state.clicks >= 100,
+          reward: 250,
+        },
+        {
+          id: 'builder',
+          name: 'Space Builder',
+          desc: 'Own 3 planets.',
+          test: () => state.owned.length >= 3,
+          reward: 750,
+        },
+        {
+          id: 'million',
+          name: 'Millionaire Galaxy',
+          desc: 'Earn 1 million lifetime stardust.',
+          test: () => state.lifetime >= 1000000,
+          reward: 5000,
+        },
+      ];
+
+      const missionDefs = [
+        {
+          id: 'click20',
+          name: 'Planet tapping',
+          desc: 'Click the planet 20 times.',
+          goal: 20,
+          progress: () => state.clicks,
+          reward: 100,
+        },
+        {
+          id: 'earn500',
+          name: 'Gatherer',
+          desc: 'Earn 500 lifetime stardust.',
+          goal: 500,
+          progress: () => state.lifetime,
+          reward: 150,
+        },
+        {
+          id: 'own2',
+          name: 'New horizons',
+          desc: 'Own 2 planets.',
+          goal: 2,
+          progress: () => state.owned.length,
+          reward: 200,
+        },
+      ];
+
+      function multiplier() {
+        const planetBonus = state.owned.reduce(
+          (v, id) => v * (planets.find((p) => p.id === id)?.bonus || 1),
+          1
+        );
+        return (
+          (1 + state.shards * 0.05) *
+          planetBonus *
+          (Date.now() < state.boostUntil ? state.boostFactor : 1)
+        );
+      }
+      function getUpgradeCost(u) {
+        return Math.floor(
+          u.base * Math.pow(u.growth, state.upgrades[u.id] || 0)
+        );
+      }
+      function getProduction() {
+        return (
+          upgrades.reduce(
+            (sum, u) =>
+              sum +
+              (u.kind === 'auto' ? (state.upgrades[u.id] || 0) * u.amount : 0),
+            0
+          ) * multiplier()
+        );
+      }
+      function getClickValue() {
+        return state.clickPower * multiplier();
+      }
+      function addEnergy(amount) {
+        if (!Number.isFinite(amount) || amount <= 0) return;
+        state.energy += amount;
+        state.lifetime += amount;
+      }
+      function notify(message) {
+        $('toast').textContent = message;
+        $('toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(
+          () => $('toast').classList.remove('show'),
+          2100
+        );
+      }
+      function beep(freq = 520) {
+        if (!soundOn) return;
+        try {
+          audioCtx =
+            audioCtx ||
+            new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator(),
+            gain = audioCtx.createGain();
+          osc.frequency.value = freq;
+          osc.type = 'sine';
+          gain.gain.value = 0.035;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            audioCtx.currentTime + 0.12
+          );
+          osc.stop(audioCtx.currentTime + 0.13);
+        } catch (e) {}
+      }
+      function floatNumber(x, y, text) {
+        const el = document.createElement('div');
+        el.className = 'float-text';
+        el.textContent = text;
+        el.style.left = x - 12 + 'px';
+        el.style.top = y - 10 + 'px';
+        $('planetStage').appendChild(el);
+        setTimeout(() => el.remove(), 900);
+      }
+      function clickPlanet(e) {
+        const gain = getClickValue();
+        addEnergy(gain);
+        state.clicks++;
+        const rect = $('planetStage').getBoundingClientRect();
+        floatNumber(
+          e.clientX - rect.left,
+          e.clientY - rect.top,
+          '+' + format(gain)
+        );
+        beep(500 + Math.random() * 180);
+        render();
+      }
+      function buyUpgrade(id) {
+        const u = upgrades.find((x) => x.id === id),
+          cost = getUpgradeCost(u);
+        if (state.energy < cost) return;
+        state.energy -= cost;
+        state.upgrades[id] = (state.upgrades[id] || 0) + 1;
+        notify(u.name + ' upgraded!');
+        beep(740);
+        render();
+      }
+      function buyPlanet(id) {
+        const p = planets.find((x) => x.id === id);
+        if (state.owned.includes(id) || state.energy < p.cost) return;
+        state.energy -= p.cost;
+        state.owned.push(id);
+        notify(p.name + ' unlocked!');
+        beep(820);
+        render();
+      }
+      function renderShop() {
+        $('shopGrid').innerHTML = upgrades
+          .map((u) => {
+            const count = state.upgrades[u.id] || 0,
+              cost = getUpgradeCost(u);
+            const amount =
+              u.kind === 'auto'
+                ? `${u.amount} / sec`
+                : `+${u.amount} click power`;
+            return `<article class="panel shop-card"><div class="shop-top"><div class="shop-icon">${
+              u.icon
+            }</div><div><h3>${
+              u.name
+            }</h3><small style="color:var(--muted)">Owned: ${count}</small></div></div><p>${
+              u.desc
+            }<br><b style="color:var(--green)">${amount}</b></p><div class="cost">✦ ${format(
+              cost
+            )}</div><button class="buy" data-buy="${u.id}" ${
+              state.energy < cost ? 'disabled' : ''
+            }>Purchase</button></article>`;
+          })
+          .join('');
+      }
+      function renderPlanets() {
+        $('planetGrid').innerHTML = planets
+          .map((p) => {
+            const owned = state.owned.includes(p.id);
+            return `<article class="panel planet-card"><div class="emoji">${
+              p.emoji
+            }</div><h3>${p.name}</h3><p>${p.desc}</p><div class="cost">${
+              owned ? 'Owned • ' + p.bonus + '× bonus' : '✦ ' + format(p.cost)
+            }</div><button class="buy" data-planet="${p.id}" ${
+              owned || state.energy < p.cost ? 'disabled' : ''
+            }>${owned ? 'Unlocked' : 'Unlock planet'}</button></article>`;
+          })
+          .join('');
+      }
+      function missionRow(name, desc, progress, goal, reward, claimed, id) {
+        const pct = Math.min(100, (progress / goal) * 100);
+        return `<div class="list-row"><div style="flex:1"><b>${name}</b><small>${desc} • ${format(
+          progress
+        )} / ${format(
+          goal
+        )}</small><div class="progress-wrap" style="margin-top:7px"><div class="progress" style="width:${pct}%"></div></div></div><button class="btn" data-mission="${id}" ${
+          claimed || progress < goal ? 'disabled' : ''
+        }>${claimed ? 'Claimed' : '+' + reward + ' ✦'}</button></div>`;
+      }
+      function renderMissions() {
+        const day = state.missionDay === new Date().toDateString();
+        $('dailyMissions').innerHTML = missionDefs
+          .map((m) => {
+            const progress = m.progress(),
+              claimed = day && state.missionClaims.includes(m.id);
+            return missionRow(
+              m.name,
+              m.desc,
+              progress,
+              m.goal,
+              m.reward,
+              claimed,
+              m.id
+            );
+          })
+          .join('');
+        $('lifeMissions').innerHTML = [
+          missionRow(
+            'Click 100 times',
+            'Reach 100 planet clicks',
+            state.clicks,
+            100,
+            300,
+            state.clicks < 100
+              ? false
+              : state.missionClaims.includes('life100'),
+            'life100'
+          ),
+          missionRow(
+            'Own 5 planets',
+            'Unlock five different worlds',
+            state.owned.length,
+            5,
+            1000,
+            state.missionClaims.includes('life5'),
+            'life5'
+          ),
+        ].join('');
+      }
+      function claimMission(id) {
+        let m = missionDefs.find((x) => x.id === id);
+        if (m) {
+          if (state.missionDay !== new Date().toDateString()) {
+            state.missionDay = new Date().toDateString();
+            state.missionClaims = [];
+          }
+          if (m.progress() < m.goal || state.missionClaims.includes(id)) return;
+          state.missionClaims.push(id);
+          addEnergy(m.reward);
+          notify('Mission reward: ' + m.reward + ' stardust!');
+        } else {
+          const goals = {
+            life100: { progress: state.clicks, goal: 100, reward: 300 },
+            life5: { progress: state.owned.length, goal: 5, reward: 1000 },
+          };
+          const g = goals[id];
+          if (!g || g.progress < g.goal || state.missionClaims.includes(id))
+            return;
+          state.missionClaims.push(id);
+          addEnergy(g.reward);
+          notify('Empire reward collected!');
+        }
+        render();
+      }
+      function renderAchievements() {
+        $('achievementList').innerHTML = achievements
+          .map((a) => {
+            const done = state.missionClaims.includes('ach_' + a.id);
+            const unlocked = a.test();
+            return `<div class="list-row"><div><b>${a.name}</b><small>${
+              a.desc
+            } • Reward: ${
+              a.reward
+            } ✦</small></div><button class="btn" data-ach="${a.id}" ${
+              !unlocked || done ? 'disabled' : ''
+            }>${
+              done ? 'Completed' : unlocked ? 'Collect' : 'Locked'
+            }</button></div>`;
+          })
+          .join('');
+      }
+      function claimAchievement(id) {
+        const a = achievements.find((x) => x.id === id);
+        if (!a || !a.test() || state.missionClaims.includes('ach_' + id))
+          return;
+        state.missionClaims.push('ach_' + id);
+        addEnergy(a.reward);
+        notify('Achievement reward collected!');
+        render();
+      }
+      function render() {
+        $('energy').textContent = format(state.energy);
+        $('rate').textContent = format(getProduction());
+        $('clickPower').textContent = '+' + format(getClickValue());
+        $('totalClicks').textContent = format(state.clicks);
+        $('totalEarned').textContent = format(state.lifetime);
+        $('ownedPlanets').textContent = state.owned.length;
+        $('prestigeCount').textContent = state.prestige;
+        $('shards').textContent = state.shards;
+        $('rank').textContent =
+          state.lifetime >= 1000000
+            ? 'GALACTIC'
+            : state.lifetime >= 10000
+            ? 'EXPLORER'
+            : state.lifetime >= 1000
+            ? 'BUILDER'
+            : 'ROOKIE';
+        const milestones = [
+          100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000,
+        ];
+        const next =
+          milestones.find((x) => state.lifetime < x) ||
+          milestones[milestones.length - 1] * 10;
+        const prev = milestones[milestones.indexOf(next) - 1] || 0;
+        $('milestoneText').textContent = format(next) + ' ✦';
+        $('milestoneBar').style.width =
+          Math.min(100, ((state.lifetime - prev) / (next - prev)) * 100) + '%';
+        $('milestoneHint').textContent =
+          format(next - state.lifetime) +
+          ' more lifetime stardust to next milestone.';
+        $('boostLabel').textContent =
+          Date.now() < state.boostUntil ? '2× Stardust' : 'No boost active';
+        $('boostTimer').textContent =
+          Date.now() < state.boostUntil
+            ? Math.ceil((state.boostUntil - Date.now()) / 1000) +
+              ' seconds remaining'
+            : 'Buy a boost from the upgrades shop.';
+        const shards = Math.floor(Math.sqrt(state.lifetime / 100000));
+        $('shardPreview').textContent = shards + ' Star Shards';
+        $('prestigeRequirement').textContent =
+          state.lifetime >= 100000
+            ? 'Ready to ascend!'
+            : 'Earn ' +
+              format(100000 - state.lifetime) +
+              ' more lifetime stardust to ascend.';
+        $('prestigeBtn').disabled = state.lifetime < 100000;
+        renderShop();
+        renderPlanets();
+        renderMissions();
+        renderAchievements();
+      }
+      function save() {
+        state.lastSave = Date.now();
+        localStorage.setItem('planetClickerCosmicSave', JSON.stringify(state));
+        notify('Galaxy saved in this browser.');
+        beep(650);
+      }
+      function load() {
+        try {
+          const raw = localStorage.getItem('planetClickerCosmicSave');
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          state = { ...defaultState(), ...saved };
+          state.upgrades = saved.upgrades || {};
+          state.owned = saved.owned || ['earth'];
+          const elapsed = Math.min(
+            8 * 60 * 60,
+            Math.max(0, (Date.now() - (saved.lastSave || Date.now())) / 1000)
+          );
+          const offline = getProduction() * elapsed;
+          if (offline > 0) {
+            addEnergy(offline);
+            setTimeout(
+              () =>
+                notify(
+                  'Welcome back! You earned ' +
+                    format(offline) +
+                    ' stardust while away.'
+                ),
+              500
+            );
+          }
+        } catch (e) {
+          console.warn('Save could not be loaded', e);
+        }
+      }
+      function reset() {
+        if (!confirm('Reset your entire cosmic empire? This cannot be undone.'))
+          return;
+        state = defaultState();
+        localStorage.removeItem('planetClickerCosmicSave');
+        render();
+        notify('A new galaxy awaits!');
+      }
+      function ascend() {
+        if (state.lifetime < 100000) return;
+        const earned = Math.floor(Math.sqrt(state.lifetime / 100000));
+        if (
+          !confirm(
+            'Ascend and gain ' +
+              earned +
+              ' Star Shards? Regular progress will reset.'
+          )
+        )
+          return;
+        const shards = state.shards + earned,
+          prestige = state.prestige + 1;
+        state = defaultState();
+        state.shards = shards;
+        state.prestige = prestige;
+        render();
+        save();
+        notify('You ascended! Permanent star power increased.');
+      }
+      function dailyGift() {
+        const today = new Date().toDateString();
+        if (state.lastDaily === today) {
+          notify('Your daily gift has already been claimed.');
+          return;
+        }
+        const gift =
+          250 + Math.floor(state.lifetime * 0.03) + state.shards * 25;
+        addEnergy(gift);
+        state.lastDaily = today;
+        notify('Daily gift: ' + format(gift) + ' stardust!');
+        render();
+      }
+      function activateBoost() {
+        const cost = 5000;
+        if (state.energy < cost) {
+          notify('You need 5,000 stardust for a boost.');
+          return;
+        }
+        state.energy -= cost;
+        state.boostFactor = 2;
+        state.boostUntil = Date.now() + 60000;
+        notify('2× stardust boost for 60 seconds!');
+        render();
+      }
+      function makeStars() {
+        for (let i = 0; i < 75; i++) {
+          const s = document.createElement('i');
+          s.className = 'star';
+          s.style.left = Math.random() * 100 + '%';
+          s.style.top = Math.random() * 100 + '%';
+          s.style.animationDelay = Math.random() * 3 + 's';
+          s.style.opacity = 0.3 + Math.random() * 0.7;
+          $('stars').appendChild(s);
+        }
+      }
+      document.addEventListener('click', (e) => {
+        const buy = e.target.closest('[data-buy]');
+        if (buy) buyUpgrade(buy.dataset.buy);
+        const planet = e.target.closest('[data-planet]');
+        if (planet) buyPlanet(planet.dataset.planet);
+        const mission = e.target.closest('[data-mission]');
+        if (mission) claimMission(mission.dataset.mission);
+        const ach = e.target.closest('[data-ach]');
+        if (ach) claimAchievement(ach.dataset.ach);
+      });
+      document.querySelectorAll('.tab').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          document
+            .querySelectorAll('.tab')
+            .forEach((x) => x.classList.toggle('active', x === btn));
+          document
+            .querySelectorAll('.tab-content')
+            .forEach((x) =>
+              x.classList.toggle('active', x.id === 'tab-' + btn.dataset.tab)
+            );
+        })
+      );
+      $('planet').addEventListener('click', clickPlanet);
+      $('saveBtn').addEventListener('click', save);
+      $('resetBtn').addEventListener('click', reset);
+      $('dailyBtn').addEventListener('click', dailyGift);
+      $('prestigeBtn').addEventListener('click', ascend);
+      $('soundBtn').addEventListener('click', () => {
+        soundOn = !soundOn;
+        $('soundBtn').textContent = soundOn ? '🔊 Sound: On' : '🔇 Sound: Off';
+        if (soundOn) beep();
+      });
+      const boostCard = document.createElement('article');
+      boostCard.className = 'panel shop-card';
+      boostCard.innerHTML =
+        '<div class="shop-top"><div class="shop-icon">⚡</div><div><h3>Stardust Surge</h3><small style="color:var(--muted)">Temporary boost</small></div></div><p>Double all stardust gains for 60 seconds.</p><div class="cost">✦ 5,000</div><button class="buy" id="boostBuy">Activate boost</button>';
+      $('shopGrid').appendChild(boostCard);
+      $('boostBuy').addEventListener('click', activateBoost);
+
+      makeStars();
+      load();
+      render();
+      let lastTick = Date.now();
+      setInterval(() => {
+        const now = Date.now(),
+          dt = Math.min(2, (now - lastTick) / 1000);
+        lastTick = now;
+        addEnergy(getProduction() * dt);
+        render();
+      }, 1000);
+      setInterval(save, 30000);
+      window.addEventListener('beforeunload', () =>
+        localStorage.setItem(
+          'planetClickerCosmicSave',
+          JSON.stringify({ ...state, lastSave: Date.now() })
+        )
+      );
+    </script>
+  </body>
+</html>
