@@ -1,7 +1,4 @@
-
-from pathlib import Path
-
-code = r'''import tkinter as tk
+import tkinter as tk
 from tkinter import messagebox
 import math
 import random
@@ -266,7 +263,3 @@ if __name__ == "__main__":
     window = tk.Tk()
     game = PlanetClicker(window)
     window.mainloop()
-'''
-path = Path("/mnt/data/planet_clicker.py")
-path.write_text(code, encoding="utf-8")
-print(f"Created {path}")
